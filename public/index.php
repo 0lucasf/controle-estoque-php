@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/_layout.php';
+iniciarSessao();
 require_once __DIR__ . '/../src/ProdutoRepository.php';
 require_once __DIR__ . '/../src/MovimentacaoRepository.php';
 

@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/../src/helpers.php';
+iniciarSessao();
 require_once __DIR__ . '/../src/Auth.php';
 
 if (Auth::user() !== null) {
@@ -10,8 +10,8 @@ if (Auth::user() !== null) {
 $error = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrfCheck();
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $email = trim(texto($_POST['email'] ?? ''));
+    $password = texto($_POST['password'] ?? '');
 
     if ($email === '' || $password === '') {
         $error = 'Preencha e-mail e senha.';
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>
             E-mail
             <input type="email" name="email" required autofocus
-                   value="<?= e($_POST['email'] ?? '') ?>">
+                   value="<?= e(texto($_POST['email'] ?? '')) ?>">
         </label>
         <label>
             Senha

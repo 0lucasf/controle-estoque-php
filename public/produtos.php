@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/_layout.php';
+iniciarSessao();
 require_once __DIR__ . '/../src/ProdutoRepository.php';
 
 Auth::requireLogin();
@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     redirect('produtos.php');
 }
 
-$search = trim($_GET['q'] ?? '');
+$search = trim(texto($_GET['q'] ?? ''));
 $produtos = $repo->all($search);
 
 layoutHeader('Produtos');

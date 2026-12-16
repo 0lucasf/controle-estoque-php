@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/_layout.php';
+iniciarSessao();
 require_once __DIR__ . '/../src/ProdutoRepository.php';
 
 Auth::requireLogin();
@@ -19,7 +19,8 @@ $values = [
     'nome'           => $produto['nome'] ?? '',
     'sku'            => $produto['sku'] ?? '',
     'categoria'      => $produto['categoria'] ?? 'Geral',
-    'preco'          => $produto['preco'] ?? '',
+    // Mostra no formato brasileiro para editar sem susto: 115,00
+    'preco'          => $produto ? number_format((float) $produto['preco'], 2, ',', '.') : '',
     'quantidade'     => $produto['quantidade'] ?? 0,
     'estoque_minimo' => $produto['estoque_minimo'] ?? 5,
 ];
@@ -27,29 +28,37 @@ $values = [
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrfCheck();
 
-    $values['nome'] = trim($_POST['nome'] ?? '');
-    $values['sku'] = trim($_POST['sku'] ?? '');
-    $values['categoria'] = trim($_POST['categoria'] ?? '') ?: 'Geral';
-    // Aceita preço no formato brasileiro: 1.234,56
-    $precoRaw = str_replace(['.', ','], ['', '.'], trim($_POST['preco'] ?? ''));
-    $values['preco'] = $precoRaw;
-    $values['quantidade'] = $_POST['quantidade'] ?? 0;
-    $values['estoque_minimo'] = $_POST['estoque_minimo'] ?? 0;
+    $values['nome'] = trim(texto($_POST['nome'] ?? ''));
+    $values['sku'] = trim(texto($_POST['sku'] ?? ''));
+    $values['categoria'] = trim(texto($_POST['categoria'] ?? '')) ?: 'Geral';
+    $values['preco'] = trim(texto($_POST['preco'] ?? ''));
+    $preco = parseValorMonetario($values['preco']);
+    $values['quantidade'] = trim(texto($_POST['quantidade'] ?? ''));
+    $values['estoque_minimo'] = trim(texto($_POST['estoque_minimo'] ?? ''));
+    $quantidade = inteiroNaFaixa($values['quantidade'], 0, 1000000);
+    $estoqueMinimo = inteiroNaFaixa($values['estoque_minimo'], 0, 1000000);
 
     if ($values['nome'] === '') {
         $errors[] = 'Informe o nome do produto.';
+    } elseif (mb_strlen($values['nome']) > 150) {
+        $errors[] = 'O nome pode ter no máximo 150 caracteres.';
     }
     if ($values['sku'] === '') {
         $errors[] = 'Informe o SKU (código interno).';
+    } elseif (mb_strlen($values['sku']) > 50) {
+        $errors[] = 'O SKU pode ter no máximo 50 caracteres.';
     }
-    if (!is_numeric($precoRaw) || (float) $precoRaw < 0) {
-        $errors[] = 'Informe um preço válido.';
+    if (mb_strlen($values['categoria']) > 80) {
+        $errors[] = 'A categoria pode ter no máximo 80 caracteres.';
     }
-    if (!is_numeric($values['estoque_minimo']) || (int) $values['estoque_minimo'] < 0) {
-        $errors[] = 'O estoque mínimo deve ser zero ou maior.';
+    if ($preco === null || $preco > 99999999.99) {
+        $errors[] = 'Informe um preço válido (ex.: 49,90).';
     }
-    if (!$id && (!is_numeric($values['quantidade']) || (int) $values['quantidade'] < 0)) {
-        $errors[] = 'A quantidade inicial deve ser zero ou maior.';
+    if ($estoqueMinimo === null) {
+        $errors[] = 'O estoque mínimo deve ser um número inteiro, zero ou maior.';
+    }
+    if (!$id && $quantidade === null) {
+        $errors[] = 'A quantidade inicial deve ser um número inteiro, zero ou maior.';
     }
 
     if (!$errors) {
@@ -61,8 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'nome'           => $values['nome'],
                     'sku'            => $values['sku'],
                     'categoria'      => $values['categoria'],
-                    'preco'          => (float) $precoRaw,
-                    'estoque_minimo' => (int) $values['estoque_minimo'],
+                    'preco'          => $preco,
+                    'estoque_minimo' => $estoqueMinimo,
                 ]);
                 flash('success', 'Produto atualizado.');
             } else {
@@ -70,9 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'nome'           => $values['nome'],
                     'sku'            => $values['sku'],
                     'categoria'      => $values['categoria'],
-                    'preco'          => (float) $precoRaw,
-                    'quantidade'     => (int) $values['quantidade'],
-                    'estoque_minimo' => (int) $values['estoque_minimo'],
+                    'preco'          => $preco,
+                    'quantidade'     => $quantidade,
+                    'estoque_minimo' => $estoqueMinimo,
                 ]);
                 flash('success', 'Produto cadastrado.');
             }

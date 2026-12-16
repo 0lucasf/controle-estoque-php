@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/helpers.php';
 
 /**
  * Acesso aos dados da tabela "produtos".
@@ -28,9 +29,10 @@ class ProdutoRepository
                   WHERE nome LIKE :term_nome OR sku LIKE :term_sku
                   ORDER BY nome'
             );
+            $termo = '%' . escaparLike($search) . '%';
             $stmt->execute([
-                'term_nome' => '%' . $search . '%',
-                'term_sku'  => '%' . $search . '%',
+                'term_nome' => $termo,
+                'term_sku'  => $termo,
             ]);
             return $stmt->fetchAll();
         }

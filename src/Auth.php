@@ -26,6 +26,7 @@ class Auth
 
         // Novo ID de sessão após o login evita fixação de sessão.
         session_regenerate_id(true);
+        unset($_SESSION['csrf_token']); // token novo depois do login
         $_SESSION['user'] = [
             'id'    => (int) $user['id'],
             'nome'  => $user['nome'],

@@ -28,7 +28,10 @@ function layoutHeader(string $title): void
     </nav>
     <div class="user-box">
         <span><?= e($user['nome'] ?? '') ?></span>
-        <a href="logout.php">Sair</a>
+        <form method="post" action="logout.php" class="logout-form">
+            <?= csrfField() ?>
+            <button type="submit" class="link-sair">Sair</button>
+        </form>
     </div>
 </header>
 <main class="container">

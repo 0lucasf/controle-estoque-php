@@ -71,3 +71,56 @@ function redirect(string $url): void
     header('Location: ' . $url);
     exit;
 }
+
+/** Inicia a sessão com cookie protegido (HttpOnly + SameSite). */
+function iniciarSessao(): void
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start([
+            'cookie_httponly' => true,
+            'cookie_samesite' => 'Lax',
+        ]);
+    }
+}
+
+/**
+ * Lê um campo de formulário como texto. Se vier array ou outro
+ * tipo (requisição montada na mão), devolve '' em vez de quebrar.
+ */
+function texto(mixed $valor): string
+{
+    return is_string($valor) ? $valor : '';
+}
+
+/**
+ * Converte valor digitado em dinheiro para float, aceitando os
+ * formatos "49,90", "49.90" e "1.234,56". Devolve null se não
+ * for um valor válido com no máximo duas casas decimais.
+ */
+function parseValorMonetario(string $valor): ?float
+{
+    $valor = trim(str_replace(['R$', ' '], '', $valor));
+    if (str_contains($valor, ',')) {
+        // Formato brasileiro: ponto é milhar, vírgula é decimal.
+        $valor = str_replace(['.', ','], ['', '.'], $valor);
+    }
+    if (!preg_match('/^\d+(\.\d{1,2})?$/', $valor)) {
+        return null;
+    }
+    return round((float) $valor, 2);
+}
+
+/** Inteiro dentro de uma faixa, ou null se o texto não for inteiro. */
+function inteiroNaFaixa(string $valor, int $min, int $max): ?int
+{
+    $n = filter_var(trim($valor), FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => $min, 'max_range' => $max],
+    ]);
+    return $n === false ? null : $n;
+}
+
+/** Escapa os curingas do LIKE para a busca tratar % e _ como texto. */
+function escaparLike(string $termo): string
+{
+    return addcslashes($termo, '%_\\');
+}

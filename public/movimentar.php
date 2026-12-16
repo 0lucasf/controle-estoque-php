@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/_layout.php';
+iniciarSessao();
 require_once __DIR__ . '/../src/ProdutoRepository.php';
 require_once __DIR__ . '/../src/MovimentacaoRepository.php';
 
@@ -13,14 +13,24 @@ $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrfCheck();
-    $produtoId = (int) ($_POST['produto_id'] ?? 0);
-    $tipo = $_POST['tipo'] ?? '';
-    $quantidade = (int) ($_POST['quantidade'] ?? 0);
-    $observacao = trim($_POST['observacao'] ?? '') ?: null;
+    $produtoId = (int) texto($_POST['produto_id'] ?? '');
+    $tipo = texto($_POST['tipo'] ?? '');
+    $quantidade = inteiroNaFaixa(texto($_POST['quantidade'] ?? ''), 1, 1000000);
+    $observacao = trim(texto($_POST['observacao'] ?? '')) ?: null;
     $selectedId = $produtoId;
     $selectedTipo = $tipo === 'saida' ? 'saida' : 'entrada';
 
+    if ($quantidade === null) {
+        $errors[] = 'A quantidade deve ser um número inteiro maior que zero.';
+    }
+    if ($observacao !== null && mb_strlen($observacao) > 255) {
+        $errors[] = 'A observação pode ter no máximo 255 caracteres.';
+    }
+
     try {
+        if ($errors) {
+            throw new InvalidArgumentException($errors[0]);
+        }
         (new MovimentacaoRepository())->register(
             $produtoId,
             (int) Auth::user()['id'],
