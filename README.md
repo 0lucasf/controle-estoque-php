@@ -1,5 +1,7 @@
 # Controle de Estoque em PHP + MySQL
 
+[![CI](https://github.com/0lucasf/controle-estoque-php/actions/workflows/ci.yml/badge.svg)](https://github.com/0lucasf/controle-estoque-php/actions/workflows/ci.yml)
+
 Sistema simples de controle de estoque que fiz para estudar PHP com banco de
 dados, pensando na rotina de uma loja pequena aqui da região — daquelas que
 vendem material de construção e gás e ainda controlam tudo no caderno ou numa
@@ -7,6 +9,14 @@ planilha solta.
 
 A ideia é resolver o básico bem feito: saber quanto tem de cada produto, o que
 está acabando e quem mexeu no estoque.
+
+
+## Telas
+
+Capturas reais do sistema rodando localmente, com os dados fictícios de exemplo do `database.sql`:
+
+![Dashboard com alertas de reposição](docs/screenshots/dashboard.png)
+![Lista de produtos com saldo e estoque mínimo](docs/screenshots/produtos.png)
 
 ## O que ele faz
 
@@ -105,3 +115,92 @@ controle-estoque-php/
 - Não tem cadastro de fornecedor nem controle de validade de lote.
 
 É um projeto de estudo e portfólio, não está rodando em nenhuma empresa.
+
+## Modelagem do banco
+
+```mermaid
+erDiagram
+    PRODUTOS ||--o{ MOVIMENTACOES : movimenta
+    USUARIOS ||--o{ MOVIMENTACOES : registra
+    USUARIOS { int id PK
+        string email UK
+        string senha_hash }
+    PRODUTOS { int id PK
+        string sku UK
+        string nome
+        decimal preco
+        int quantidade
+        int estoque_minimo }
+    MOVIMENTACOES { int id PK
+        int produto_id FK
+        int usuario_id FK
+        string tipo "entrada ou saida"
+        int quantidade }
+```
+
+## Regras de negócio e exemplo
+
+- **Saldo só muda por movimentação**: editar o produto não altera a
+  quantidade; entrada/saída grava a movimentação e atualiza o saldo na
+  mesma transação (os dois ou nenhum).
+- **Saída maior que o saldo é recusada** com o erro na tela. Exemplo: com
+  10 botijões em estoque, uma saída de 11 não grava nada; saída de 4
+  deixa saldo 6 e um registro no histórico com quem fez e quando.
+- **Alerta de reposição**: produto com `quantidade <= estoque_minimo`
+  aparece no dashboard e no relatório de reposição.
+- SKU é único; preço e quantidades são validados no servidor (nada de
+  preço negativo ou quantidade fracionada onde não cabe).
+
+## Segurança e erros
+
+- Login com `password_verify` sobre hash bcrypt; a senha de exemplo do
+  `database.sql` é pública de propósito (dado fictício de estudo) e
+  **precisa ser trocada** antes de qualquer uso real.
+- Sessão com cookie `httponly`/`samesite=Lax`, regeneração do ID no login
+  e token CSRF nos formulários que gravam dados.
+- Consultas com prepared statements do PDO e saída escapada com
+  `htmlspecialchars` (sem brecha de XSS pelos campos de texto).
+- O `config.php` fica fora do Git pelo `.gitignore`. Para uso real, crie
+  um usuário MySQL/MariaDB próprio, só com acesso a este banco, em vez de
+  usar o `root` — em instalações Debian/Ubuntu o `root` do MariaDB usa
+  autenticação pelo socket do sistema e a conexão do PHP com
+  `root`/senha vazia é recusada (`Access denied for user 'root'@'localhost'`).
+- Validação é feita no servidor; quando uma regra recusa a operação, a
+  tela mostra o motivo e mantém o que foi digitado.
+
+## Backup e atualização de um banco existente
+
+O `database.sql` cria tabelas com `IF NOT EXISTS` e os exemplos só entram
+se ainda não existirem, então importar de novo não duplica os dados de
+exemplo — mas ele **não é ferramenta de migração**: mudança de estrutura
+num banco com dados reais deve ser um script de `ALTER TABLE` separado,
+testado antes numa cópia.
+
+Backup e restauração com as ferramentas oficiais:
+
+```bash
+mysqldump -u <usuario> -p controle_estoque > backup-AAAA-MM-DD.sql
+mysql -u <usuario> -p controle_estoque < backup-AAAA-MM-DD.sql   # restaura por cima: confira o banco alvo antes
+```
+
+Antes de qualquer atualização de estrutura: backup, teste do script numa
+cópia restaurada, e só então aplicação no banco em uso.
+
+## Testes
+
+Não há suíte automatizada ainda. O CI confere a sintaxe PHP (`php -l`) e
+importa o `database.sql` num MariaDB limpo, conferindo que as tabelas são
+criadas. Roteiro manual reproduzível, com os exemplos recém-importados:
+
+1. Entrar com o usuário de exemplo e conferir o dashboard (totais e
+   alerta de reposição).
+2. Registrar uma saída menor que o saldo e ver saldo + histórico mudarem
+   juntos.
+3. Tentar saída maior que o saldo: recusada, saldo intacto.
+4. Editar um produto e confirmar que não dá para mudar a quantidade pela
+   tela de edição.
+
+## Licença e autoria
+
+Feito por Lucas França como projeto de estudo/portfólio. Licença MIT —
+veja o arquivo [LICENSE](LICENSE).
