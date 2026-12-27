@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 919" width="1080" height="919" role="img" aria-labelledby="t d">
+<title id="t">Controle de estoque — modelo de dados</title><desc id="d">Diagrama entidade-relacionamento do controle de estoque: cada movimentação pertence a exatamente um produto e um usuário (ambas as FKs são NOT NULL); produtos e usuários podem ter zero ou muitas movimentações.</desc>
+<style>
+  .bg{fill:#f6f8fb} .card{fill:#ffffff;stroke:#c3cede;stroke-width:1.5}
+  .group{fill:#eef3f9;stroke:#b9c8dc;stroke-width:1.5;stroke-dasharray:7 5}
+  .title{font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:30px;font-weight:700;fill:#0f2233}
+  .subtitle{font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16.5px;font-weight:400;fill:#486581}
+  .head{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:19px;font-weight:700;fill:#ffffff}
+  .headsub{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13.5px;font-weight:400;fill:#dbeafe}
+  .field{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;font-weight:400;fill:#16324a}
+  .ftype{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;font-weight:400;fill:#627d98}
+  .tag{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:12.5px;font-weight:700;fill:#0b6e6e}
+  .null{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:12.5px;font-weight:700;fill:#b45309}
+  .rowline{stroke:#e6edf5;stroke-width:1}
+  .rel{fill:none;stroke:#33506e;stroke-width:2.2}
+  .relapp{fill:none;stroke:#b45309;stroke-width:2.2;stroke-dasharray:8 6}
+  .card-n{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;font-weight:700;fill:#0f2233}
+  .chip{fill:#ffffff;stroke:#b9c8dc;stroke-width:1.2}
+  .chiptxt{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;font-weight:600;fill:#243b53}
+  .notehead{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16.5px;font-weight:700;fill:#0f2233}
+  .note{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15.5px;font-weight:400;fill:#334e68}
+  .boxhead{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17.5px;font-weight:700;fill:#0f2233}
+  .boxline{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;font-weight:400;fill:#334e68}
+  .boxmono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:400;fill:#334e68}
+  .grouplabel{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;font-weight:700;fill:#33506e}
+  .arrow{fill:#33506e} .arrowapp{fill:#b45309}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#0b1420} .card{fill:#122033;stroke:#33506e}
+    .group{fill:#0e1a2b;stroke:#33506e}
+    .title{fill:#eaf2fb} .subtitle{fill:#9fb3c8}
+    .field{fill:#dbeafe} .ftype{fill:#8aa5bd} .tag{fill:#5eead4} .null{fill:#fbbf24}
+    .rowline{stroke:#1e344d} .rel{stroke:#9fb3c8} .relapp{stroke:#f59e0b}
+    .card-n{fill:#eaf2fb} .chip{fill:#122033;stroke:#33506e} .chiptxt{fill:#dbeafe}
+    .notehead{fill:#eaf2fb} .note{fill:#b8cadd}
+    .boxhead{fill:#eaf2fb} .boxline{fill:#b8cadd} .boxmono{fill:#b8cadd}
+    .grouplabel{fill:#9fb3c8} .arrow{fill:#9fb3c8} .arrowapp{fill:#f59e0b}
+  }
+</style>
+<rect class="bg" x="0" y="0" width="1080" height="919" rx="18"/>
+<text class="title" x="40" y="48" text-anchor="start">Controle de estoque — modelo de dados</text>
+<text class="subtitle" x="40" y="78" text-anchor="start">MySQL/MariaDB · InnoDB · database.sql  ·  campo sem marca = NOT NULL  ·  NULL = aceita nulo</text>
+<line x1="40" y1="96" x2="1040" y2="96" stroke="#0b6e6e" stroke-width="3"/>
+<polyline class="rel" points="456,214 624,214"/>
+<circle cx="456" cy="214" r="4.5" class="arrow"/>
+<circle cx="624" cy="214" r="4.5" class="arrow"/>
+<polyline class="rel" points="456,585 540,585 540,419 714,419 714,377"/>
+<circle cx="456" cy="585" r="4.5" class="arrow"/>
+<circle cx="714" cy="377" r="4.5" class="arrow"/>
+<rect class="card" x="36" y="128" width="420" height="303" rx="14"/>
+<path d="M36 142 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#1d4ed8"/>
+<text class="head" x="54" y="158" text-anchor="start">produtos</text>
+<text class="headsub" x="440" y="157" text-anchor="end">saldo atual</text>
+<text class="field" x="54" y="196" text-anchor="start">id</text>
+<text class="ftype" x="440" y="196" text-anchor="end">int  PK</text>
+<line x1="50" y1="204" x2="442" y2="204" class="rowline"/>
+<text class="field" x="54" y="223" text-anchor="start">nome</text>
+<text class="ftype" x="440" y="223" text-anchor="end">varchar</text>
+<line x1="50" y1="231" x2="442" y2="231" class="rowline"/>
+<text class="field" x="54" y="250" text-anchor="start">sku</text>
+<text class="ftype" x="440" y="250" text-anchor="end">varchar  UK</text>
+<line x1="50" y1="258" x2="442" y2="258" class="rowline"/>
+<text class="field" x="54" y="277" text-anchor="start">categoria</text>
+<text class="ftype" x="440" y="277" text-anchor="end">varchar</text>
+<line x1="50" y1="285" x2="442" y2="285" class="rowline"/>
+<text class="field" x="54" y="304" text-anchor="start">preco</text>
+<text class="ftype" x="440" y="304" text-anchor="end">decimal</text>
+<line x1="50" y1="312" x2="442" y2="312" class="rowline"/>
+<text class="field" x="54" y="331" text-anchor="start">quantidade</text>
+<text class="ftype" x="440" y="331" text-anchor="end">int</text>
+<line x1="50" y1="339" x2="442" y2="339" class="rowline"/>
+<text class="field" x="54" y="358" text-anchor="start">estoque_minimo</text>
+<text class="ftype" x="440" y="358" text-anchor="end">int</text>
+<line x1="50" y1="366" x2="442" y2="366" class="rowline"/>
+<text class="field" x="54" y="385" text-anchor="start">criado_em</text>
+<text class="ftype" x="440" y="385" text-anchor="end">timestamp</text>
+<line x1="50" y1="393" x2="442" y2="393" class="rowline"/>
+<text class="field" x="54" y="412" text-anchor="start">atualizado_em</text>
+<text class="ftype" x="440" y="412" text-anchor="end">timestamp</text>
+<rect class="card" x="624" y="128" width="420" height="249" rx="14"/>
+<path d="M624 142 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#1d4ed8"/>
+<text class="head" x="642" y="158" text-anchor="start">movimentacoes</text>
+<text class="headsub" x="1028" y="157" text-anchor="end">entradas e saídas</text>
+<text class="field" x="642" y="196" text-anchor="start">id</text>
+<text class="ftype" x="1028" y="196" text-anchor="end">int  PK</text>
+<line x1="638" y1="204" x2="1030" y2="204" class="rowline"/>
+<text class="field" x="642" y="223" text-anchor="start">produto_id</text>
+<text class="ftype" x="1028" y="223" text-anchor="end">int  FK</text>
+<line x1="638" y1="231" x2="1030" y2="231" class="rowline"/>
+<text class="field" x="642" y="250" text-anchor="start">usuario_id</text>
+<text class="ftype" x="1028" y="250" text-anchor="end">int  FK</text>
+<line x1="638" y1="258" x2="1030" y2="258" class="rowline"/>
+<text class="field" x="642" y="277" text-anchor="start">tipo</text>
+<text class="ftype" x="1028" y="277" text-anchor="end">enum</text>
+<line x1="638" y1="285" x2="1030" y2="285" class="rowline"/>
+<text class="field" x="642" y="304" text-anchor="start">quantidade</text>
+<text class="ftype" x="1028" y="304" text-anchor="end">int</text>
+<line x1="638" y1="312" x2="1030" y2="312" class="rowline"/>
+<text class="field" x="642" y="331" text-anchor="start">observacao</text>
+<text class="ftype" x="964" y="331" text-anchor="end">varchar</text>
+<text class="null" x="1028" y="331" text-anchor="end">NULL</text>
+<line x1="638" y1="339" x2="1030" y2="339" class="rowline"/>
+<text class="field" x="642" y="358" text-anchor="start">criado_em</text>
+<text class="ftype" x="1028" y="358" text-anchor="end">timestamp</text>
+<rect class="card" x="36" y="515" width="420" height="195" rx="14"/>
+<path d="M36 529 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#1d4ed8"/>
+<text class="head" x="54" y="545" text-anchor="start">usuarios</text>
+<text class="headsub" x="440" y="544" text-anchor="end">login · quem movimenta</text>
+<text class="field" x="54" y="583" text-anchor="start">id</text>
+<text class="ftype" x="440" y="583" text-anchor="end">int  PK</text>
+<line x1="50" y1="591" x2="442" y2="591" class="rowline"/>
+<text class="field" x="54" y="610" text-anchor="start">nome</text>
+<text class="ftype" x="440" y="610" text-anchor="end">varchar</text>
+<line x1="50" y1="618" x2="442" y2="618" class="rowline"/>
+<text class="field" x="54" y="637" text-anchor="start">email</text>
+<text class="ftype" x="440" y="637" text-anchor="end">varchar  UK</text>
+<line x1="50" y1="645" x2="442" y2="645" class="rowline"/>
+<text class="field" x="54" y="664" text-anchor="start">senha_hash</text>
+<text class="ftype" x="440" y="664" text-anchor="end">varchar</text>
+<line x1="50" y1="672" x2="442" y2="672" class="rowline"/>
+<text class="field" x="54" y="691" text-anchor="start">criado_em</text>
+<text class="ftype" x="440" y="691" text-anchor="end">timestamp</text>
+<rect class="chip" x="454" y="198" width="172" height="32" rx="16"/>
+<text class="chiptxt" x="540" y="219" text-anchor="middle">produto_id · CASCADE</text>
+<text class="card-n" x="480" y="188" text-anchor="middle">1</text>
+<text class="card-n" x="600" y="188" text-anchor="middle">0..N</text>
+<rect class="chip" x="450" y="486" width="180" height="32" rx="16"/>
+<text class="chiptxt" x="540" y="507" text-anchor="middle">usuario_id · RESTRICT</text>
+<text class="card-n" x="480" y="567" text-anchor="middle">1</text>
+<text class="card-n" x="740" y="401" text-anchor="middle">0..N</text>
+<rect class="card" x="40" y="750" width="1000" height="133" rx="14"/>
+<line x1="540" y1="766" x2="540" y2="867" class="rowline"/>
+<text class="notehead" x="64" y="786" text-anchor="start">O banco garante (database.sql)</text>
+<text class="notehead" x="564" y="786" text-anchor="start">A aplicação garante (PHP)</text>
+<text class="note" x="64" y="816" text-anchor="start">• produto_id e usuario_id NOT NULL</text>
+<text class="note" x="64" y="841" text-anchor="start">• SKU e email únicos; tipo ENUM entrada/saida</text>
+<text class="note" x="64" y="866" text-anchor="start">• apagar usuário com movimentação: RESTRICT</text>
+<text class="note" x="564" y="816" text-anchor="start">• saldo só muda por movimentação (transação)</text>
+<text class="note" x="564" y="841" text-anchor="start">• saída maior que o saldo é recusada</text>
+<text class="note" x="564" y="866" text-anchor="start">• preço/quantidade validados no servidor</text>
+</svg>

@@ -118,25 +118,9 @@ controle-estoque-php/
 
 ## Modelagem do banco
 
-```mermaid
-erDiagram
-    PRODUTOS ||--o{ MOVIMENTACOES : movimenta
-    USUARIOS ||--o{ MOVIMENTACOES : registra
-    USUARIOS { int id PK
-        string email UK
-        string senha_hash }
-    PRODUTOS { int id PK
-        string sku UK
-        string nome
-        decimal preco
-        int quantidade
-        int estoque_minimo }
-    MOVIMENTACOES { int id PK
-        int produto_id FK
-        int usuario_id FK
-        string tipo "entrada ou saida"
-        int quantidade }
-```
+![Diagrama entidade-relacionamento do controle de estoque: cada movimentação pertence a exatamente um produto e um usuário (ambas as FKs são NOT NULL); produtos e usuários podem ter zero ou muitas movimentações.](docs/diagrams/modelo-de-dados.svg)
+
+Leitura do diagrama: a cardinalidade foi conferida no `database.sql` — FK marcada `NULL` é opcional (0..1) e campo sem marca é `NOT NULL`. O quadro inferior separa o que o **banco** garante (FK, `CHECK`, trigger, `ENUM`) do que a **aplicação** garante (regra no PHP). Fonte editável (Mermaid): [docs/diagrams/modelo-de-dados.mmd](docs/diagrams/modelo-de-dados.mmd).
 
 ## Regras de negócio e exemplo
 
