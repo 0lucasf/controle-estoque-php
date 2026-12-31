@@ -179,17 +179,29 @@ cópia restaurada, e só então aplicação no banco em uso.
 
 ## Testes
 
-Não há suíte automatizada ainda. O CI confere a sintaxe PHP (`php -l`) e
-importa o `database.sql` num MariaDB limpo, conferindo que as tabelas são
-criadas. Roteiro manual reproduzível, com os exemplos recém-importados:
+Suíte de integração em `tests/integracao.php` (18 casos), rodada no CI
+contra um **MariaDB 10.11 real**: o workflow importa o `database.sql`
+duas vezes (reimportar não duplica os exemplos), roda os testes
+(funcional, permissões/login de exemplo, precisão monetária,
+transação/rollback e concorrência com dois processos disputando o
+mesmo registro) e faz backup com `mysqldump` restaurando num banco
+novo e comparando as contagens. Também confere a sintaxe PHP
+(`php -l`) em PHP 8.2 e 8.3.
 
-1. Entrar com o usuário de exemplo e conferir o dashboard (totais e
-   alerta de reposição).
-2. Registrar uma saída menor que o saldo e ver saldo + histórico mudarem
-   juntos.
+Para rodar local, com um banco descartável criado pelo `database.sql`:
+
+```bash
+TEST_DSN='mysql:host=127.0.0.1;dbname=controle_estoque;charset=utf8mb4' \
+TEST_USER=root TEST_PASS=... php tests/integracao.php
+```
+
+Os testes usam dados fictícios com prefixo `TESTE-` e apagam tudo no
+fim. Roteiro manual rápido, com os exemplos recém-importados:
+
+1. Entrar com o usuário de exemplo e conferir o dashboard.
+2. Registrar uma saída menor que o saldo e ver saldo + histórico juntos.
 3. Tentar saída maior que o saldo: recusada, saldo intacto.
-4. Editar um produto e confirmar que não dá para mudar a quantidade pela
-   tela de edição.
+4. Tentar excluir produto com movimentação: recusado, histórico fica.
 
 ## Licença e autoria
 

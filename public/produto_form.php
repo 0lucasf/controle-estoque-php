@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'preco'          => $preco,
                     'quantidade'     => $quantidade,
                     'estoque_minimo' => $estoqueMinimo,
-                ]);
+                ], (int) Auth::user()['id']);
                 flash('success', 'Produto cadastrado.');
             }
             redirect('produtos.php');

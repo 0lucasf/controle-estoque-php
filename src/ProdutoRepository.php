@@ -13,9 +13,9 @@ class ProdutoRepository
 {
     private PDO $db;
 
-    public function __construct()
+    public function __construct(?PDO $db = null)
     {
-        $this->db = Database::getConnection();
+        $this->db = $db ?? Database::getConnection();
     }
 
     /** Lista produtos, com busca opcional por nome ou SKU. */
@@ -50,14 +50,43 @@ class ProdutoRepository
         return $produto === false ? null : $produto;
     }
 
-    public function create(array $data): int
+    /**
+     * Cadastra o produto. Quantidade inicial maior que zero entra como
+     * movimentação de entrada do usuário, na mesma transação: saldo
+     * sem origem no histórico não dá para auditar depois.
+     */
+    public function create(array $data, ?int $usuarioId = null): int
     {
-        $stmt = $this->db->prepare(
-            'INSERT INTO produtos (nome, sku, categoria, preco, quantidade, estoque_minimo)
-             VALUES (:nome, :sku, :categoria, :preco, :quantidade, :estoque_minimo)'
-        );
-        $stmt->execute($data);
-        return (int) $this->db->lastInsertId();
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'INSERT INTO produtos (nome, sku, categoria, preco, quantidade, estoque_minimo)
+                 VALUES (:nome, :sku, :categoria, :preco, :quantidade, :estoque_minimo)'
+            );
+            $stmt->execute($data);
+            $id = (int) $this->db->lastInsertId();
+
+            if ((int) $data['quantidade'] > 0 && $usuarioId !== null) {
+                $stmt = $this->db->prepare(
+                    "INSERT INTO movimentacoes
+                        (produto_id, usuario_id, tipo, quantidade, observacao)
+                     VALUES (:produto_id, :usuario_id, 'entrada', :quantidade,
+                             'Saldo inicial no cadastro')"
+                );
+                $stmt->execute([
+                    'produto_id' => $id,
+                    'usuario_id' => $usuarioId,
+                    'quantidade' => (int) $data['quantidade'],
+                ]);
+            }
+            $this->db->commit();
+            return $id;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     public function update(int $id, array $data): void
@@ -71,10 +100,34 @@ class ProdutoRepository
         $stmt->execute($data + ['id' => $id]);
     }
 
-    public function delete(int $id): void
+    /**
+     * Exclui só produto sem movimentação. Com histórico, excluir
+     * apagaria junto a trilha de quem mexeu no estoque (a FK é
+     * CASCADE), então recusa e explica. Devolve erro ou null.
+     */
+    public function delete(int $id): ?string
     {
-        $stmt = $this->db->prepare('DELETE FROM produtos WHERE id = :id');
-        $stmt->execute(['id' => $id]);
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'SELECT COUNT(*) FROM movimentacoes WHERE produto_id = :id'
+            );
+            $stmt->execute(['id' => $id]);
+            if ((int) $stmt->fetchColumn() > 0) {
+                $this->db->rollBack();
+                return 'Produto com movimentações não pode ser excluído, '
+                     . 'para o histórico do estoque não sumir junto.';
+            }
+            $stmt = $this->db->prepare('DELETE FROM produtos WHERE id = :id');
+            $stmt->execute(['id' => $id]);
+            $this->db->commit();
+            return null;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /** Produtos com quantidade igual ou abaixo do estoque mínimo. */

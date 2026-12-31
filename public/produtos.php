@@ -12,8 +12,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     csrfCheck();
     $id = (int) ($_POST['id'] ?? 0);
     if ($id > 0) {
-        $repo->delete($id);
-        flash('success', 'Produto excluído.');
+        $erro = $repo->delete($id);
+        flash($erro ? 'error' : 'success', $erro ?? 'Produto excluído.');
     }
     redirect('produtos.php');
 }

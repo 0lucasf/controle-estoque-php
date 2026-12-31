@@ -38,7 +38,10 @@ CREATE TABLE IF NOT EXISTS produtos (
     estoque_minimo INT NOT NULL DEFAULT 5,
     criado_em      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-                   ON UPDATE CURRENT_TIMESTAMP
+                   ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT ck_produto_preco CHECK (preco >= 0),
+    CONSTRAINT ck_produto_quantidade CHECK (quantidade >= 0),
+    CONSTRAINT ck_produto_minimo CHECK (estoque_minimo >= 0)
 ) ENGINE = InnoDB;
 
 -- Movimentações de entrada e saída
@@ -56,6 +59,7 @@ CREATE TABLE IF NOT EXISTS movimentacoes (
     CONSTRAINT fk_mov_usuario
         FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
         ON DELETE RESTRICT,
+    CONSTRAINT ck_mov_quantidade CHECK (quantidade > 0),
     INDEX idx_mov_produto (produto_id),
     INDEX idx_mov_criado (criado_em)
 ) ENGINE = InnoDB;

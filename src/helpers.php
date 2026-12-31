@@ -100,12 +100,15 @@ function texto(mixed $valor): string
 function parseValorMonetario(string $valor): ?float
 {
     $valor = trim(str_replace(['R$', ' '], '', $valor));
-    if (str_contains($valor, ',')) {
-        // Formato brasileiro: ponto é milhar, vírgula é decimal.
-        $valor = str_replace(['.', ','], ['', '.'], $valor);
-    }
-    if (!preg_match('/^\d+(\.\d{1,2})?$/', $valor)) {
+    // Com vírgula decimal, ponto só vale como milhar em grupos de
+    // três ("1.234,56" sim; "1.2.3,45" e "12.34,56" não — antes os
+    // pontos eram só apagados e "1.2.3,45" virava 123,45). Sem
+    // vírgula, o ponto é decimal com no máximo duas casas.
+    if (!preg_match('/^\d{1,3}(\.\d{3})+,\d{1,2}$|^\d+(,\d{1,2})?$|^\d+\.\d{1,2}$/', $valor)) {
         return null;
+    }
+    if (str_contains($valor, ',')) {
+        $valor = str_replace(['.', ','], ['', '.'], $valor);
     }
     return round((float) $valor, 2);
 }
