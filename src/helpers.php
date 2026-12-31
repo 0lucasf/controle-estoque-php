@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/seguranca.php';
+
 /**
  * Funções auxiliares usadas pelas páginas.
  */
@@ -75,10 +77,12 @@ function redirect(string $url): void
 /** Inicia a sessão com cookie protegido (HttpOnly + SameSite). */
 function iniciarSessao(): void
 {
+    enviarHeadersSeguranca();
     if (session_status() === PHP_SESSION_NONE) {
         session_start([
             'cookie_httponly' => true,
             'cookie_samesite' => 'Lax',
+            'cookie_secure'   => requisicaoHttps(),
         ]);
     }
 }

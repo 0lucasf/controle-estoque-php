@@ -64,7 +64,7 @@ layoutHeader('Produtos');
                 <td class="actions">
                     <a href="movimentar.php?produto_id=<?= (int) $p['id'] ?>">Movimentar</a>
                     <a href="produto_form.php?id=<?= (int) $p['id'] ?>">Editar</a>
-                    <form method="post" onsubmit="return confirm('Excluir este produto e seu histórico?');">
+                    <form method="post" data-confirm="Excluir este produto e seu histórico?">
                         <?= csrfField() ?>
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">

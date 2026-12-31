@@ -13,11 +13,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim(texto($_POST['email'] ?? ''));
     $password = texto($_POST['password'] ?? '');
 
+    $espera = loginBloqueadoSegundos($email);
     if ($email === '' || $password === '') {
         $error = 'Preencha e-mail e senha.';
+    } elseif ($espera > 0) {
+        http_response_code(429);
+        header('Retry-After: ' . $espera);
+        $error = 'Muitas tentativas de login. Aguarde ' . (int) ceil($espera / 60)
+            . ' minuto(s) e tente de novo.';
+    } elseif (credencialDemoBloqueada($email, $password)) {
+        $error = 'Esta é a credencial de demonstração e ela só funciona '
+            . 'em localhost. Troque a senha no banco para publicar.';
     } elseif (Auth::login($email, $password)) {
+        registrarSucessoLogin($email);
         redirect('index.php');
     } else {
+        registrarFalhaLogin($email);
         $error = 'E-mail ou senha incorretos.';
     }
 }

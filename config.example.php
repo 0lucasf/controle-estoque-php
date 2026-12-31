@@ -13,4 +13,8 @@ return [
     'db_user'    => 'root',
     'db_pass'    => '',
     'db_charset' => 'utf8mb4',
+    // Credencial de demonstração e senha de banco padrão só são
+    // aceitas em localhost. Para uma demonstração pública
+    // consciente, mude para true; em uso real, troque as senhas.
+    'permitir_credencial_demo' => false,
 ];

@@ -45,6 +45,7 @@ function layoutFooter(): void
 {
     ?>
 </main>
+<script src="assets/js/confirmar.js"></script>
 <footer class="footer">Sistema de controle de estoque — projeto de portfólio</footer>
 </body>
 </html>

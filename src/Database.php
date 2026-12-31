@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/seguranca.php';
+
 /**
  * Conexão única com o MySQL usando PDO.
  *
@@ -22,6 +24,7 @@ class Database
                 );
             }
             $config = require $configFile;
+            exigirSenhaBancoSegura((string) ($config['db_pass'] ?? ''));
 
             $dsn = sprintf(
                 'mysql:host=%s;dbname=%s;charset=%s',

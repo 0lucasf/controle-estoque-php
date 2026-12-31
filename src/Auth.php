@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/seguranca.php';
 
 /**
  * Autenticação de usuários com sessão.
@@ -20,7 +21,8 @@ class Auth
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch();
 
-        if (!$user || !password_verify($password, $user['senha_hash'])) {
+        $hash = $user ? $user['senha_hash'] : HASH_DUMMY_LOGIN;
+        if (!$user || !password_verify($password, $hash)) {
             return false;
         }
 
