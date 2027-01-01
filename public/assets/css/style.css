@@ -147,3 +147,21 @@ label { display: block; margin-bottom: 1rem; font-weight: 600; font-size: 0.92re
     .grid-2 { grid-template-columns: 1fr; }
     table { font-size: 0.85rem; }
 }
+
+/* Acessibilidade e celular: foco visível para quem navega por
+   teclado e tabela larga rolando na horizontal em vez de
+   estourar a largura da tela. */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+    outline: 3px solid #e07b24;
+    outline-offset: 2px;
+}
+@media (max-width: 640px) {
+    table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    th, td { white-space: nowrap; }
+    .detalhe dl { grid-template-columns: 1fr; }
+}
